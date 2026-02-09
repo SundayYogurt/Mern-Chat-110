@@ -1,0 +1,24 @@
+{
+  "name": "mern-chat-110",
+  "version": "1.0.0",
+  "description": "",
+  "license": "ISC",
+  "author": "SundayYogurt",
+  "type": "commonjs",
+  "main": "index.js",
+  "start": "node index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "start": "node --watch index.js"
+  },
+  "dependencies": {
+    "bcrypt": "^6.0.0",
+    "cookie-parser": "^1.4.7",
+    "cors": "^2.8.6",
+    "dotenv": "^17.2.4",
+    "express": "^5.2.1",
+    "expressjs": "^1.0.1",
+    "jsonwebtoken": "^9.0.3",
+    "mongoose": "^9.1.6"
+  }
+}
