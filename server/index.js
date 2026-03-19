@@ -1,46 +1,49 @@
-const express = require('express');
-const app = express();
-const mongoose = require('mongoose');
-const dotenv = require('dotenv');
+const express = require("express");
+const dotenv = require("dotenv");
+const cors = require("cors");
+const mongoose = require("mongoose");
+const cookieParser = require("cookie-parser");
+// routers
+const userRouter = require("./routes/user");
+const messageRouter = require("./routes/message");
 dotenv.config();
+const { app, server } = require("./lib/socket");
 
-const PORT = process.env.PORT 
-const BASE_URL = process.env.BASE_URL
-const MONGO_URL = process.env.MONGO_URL
-const cors = require('cors');
-
-const userRoutes = require('./routes/user');
+const PORT = process.env.PORT;
+const BaseURL = process.env.BASE_URL;
+const DB_URL = process.env.MONGO_URL;
 
 
-app.get('/', (req, res) => {
-    res.send('Welcome to MERN Chat SERVER 110');
-})
+app.use(
+  cors({
+    origin: BaseURL,
+    credentials: true,
+  }),
+);
+app.use(cookieParser());
+app.use(express.json({ limit: "20mb" }));
+app.use(express.urlencoded({ extended: true, limit: "20mb" }));
 
-//cors
-app.use(cors({
-  origin:[BASE_URL],
-  methods:["GET","POST","PUT","PATCH","DELETE"],
-  allowedHeaders:["Content-Type","Authorization","x-access-token"]
-}))
+// Health check
+app.get("/api/health", (req, res) => {
+  res.json({ status: "OK", message: "Chat API is running" });
+});
 
-app.use(express.json());
-app.use(express.urlencoded({ extended: true })) //ให้ Express อ่านข้อมูลจาก form (x-www-form-urlencoded) เช่นฟอร์ม HTML
-
-//route
-app.use("/api/v1/user", userRoutes);
-
-
-if(!MONGO_URL){
-    console.error("MONGO_URL is not defined in .env file")
-}else{
-    mongoose.connect(MONGO_URL).then(() =>{
-        console.log("Connected to MongoDB Successfully!");
-    }).catch((error) => {
-        console.error("MongoDB connection error:", error)
-    }
-    )
+if (!DB_URL) {
+  console.error("DB_URL is missing. Please set it in your .env file");
+} else {
+  mongoose
+    .connect(DB_URL)
+    .then(() => {
+      console.log("MongoDB connected successfully");
+    })
+    .catch((error) => {
+      console.error("MongoDB connection error:", error.message);
+    });
 }
 
-app.listen(PORT, () => {
-    console.log(`Server is running on http://localhost:${PORT}`);
-});
+app.use("/api/v1/user", userRouter);
+app.use("/api/v1/message", messageRouter);
+
+// คอยรับฟังสัญญาณ
+server.listen(PORT, () => console.log(`Server is running port ${PORT}`));

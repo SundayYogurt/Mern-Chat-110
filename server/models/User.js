@@ -5,6 +5,7 @@ const UserSchema = new Schema({
     fullname: { type: String, required: true, min: 2 },
     email: { type: String, required: true, unique: true },
     password: { type: String, required: true, min: 6 },
+    profilePic: { type: String, default: "" },
 },{
     timestamps: true
 })
